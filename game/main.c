@@ -1,6 +1,7 @@
 #include "console.h"
 #include "generated_assets.h"
 #include "sfx.h"
+#include "music.h"
 
 typedef struct { uint32_t pal, pix; uint16_t w, h; } spr_t;
 #define SPR(N) {N##_PALETTE_ADDR, N##_ADDR, N##_WIDTH, N##_HEIGHT}
@@ -256,6 +257,7 @@ static void ball_step(void) {
         if (pl[scorer].score >= WIN_SCORE) {
             winner = (uint8_t)scorer; state = ST_VICTORY; state_t = 0;
             sfx_victory();
+            sfx_music(0);
         } else {
             state = ST_POINT; state_t = 0;
             winner = (uint8_t)scorer;
@@ -391,6 +393,7 @@ int main(void) {
     uint32_t buf = 0;
 
     sfx_init();
+    sfx_music(&music_titulo);
     clear_collision();
     ppu_finished_all_operations();
 
@@ -412,9 +415,11 @@ int main(void) {
             reset_match();
             state = ST_SERVE; state_t = 0;
             sfx_start();
+            sfx_music(&music_partida);
         } else if (state == ST_VICTORY && state_t > 150 && JUST(BUTTON_X_PRESSED)) {
             state = ST_TITLE;
             bx = TO_FP(40); by = TO_FP(30); bvx = 14; bvy = 9;
+            sfx_music(&music_titulo);
         }
 
         sfx_update(now * 10u);
